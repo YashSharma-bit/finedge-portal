@@ -1,0 +1,29 @@
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: UseDotNet@2
+    displayName: "Use .NET 8 SDK"
+    inputs:
+      packageType: sdk
+      version: 8.0.x
+
+  - script: |
+      dotnet restore backend/FinEdge.sln
+      dotnet build backend/FinEdge.sln --no-restore --configuration Release
+      dotnet test backend/FinEdge.sln --no-build --configuration Release
+    displayName: "Build and test ASP.NET Core API"
+
+  - task: NodeTool@0
+    displayName: "Use Node.js 20"
+    inputs:
+      versionSpec: "20.x"
+
+  - script: |
+      cd frontend
+      npm install
+      npm run build
+    displayName: "Build Angular 17 Frontend"

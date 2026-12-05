@@ -1,0 +1,22 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: finedge-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "FinEdgeStrong!Pass2026"
+    ports:
+      - "1433:1433"
+
+  finedge-api:
+    build:
+      context: .
+      dockerfile: backend/FinEdge.Api/Dockerfile
+    container_name: finedge-api
+    ports:
+      - "5000:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=FinEdgeDb;User Id=sa;Password=FinEdgeStrong!Pass2026;TrustServerCertificate=True;"
+    depends_on:
+      - sqlserver

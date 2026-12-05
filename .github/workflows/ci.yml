@@ -1,0 +1,46 @@
+name: FinEdge Portal CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  backend-dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore backend/FinEdge.sln
+
+      - name: Build solution
+        run: dotnet build backend/FinEdge.sln --no-restore --configuration Release
+
+      - name: Run xUnit tests
+        run: dotnet test backend/FinEdge.sln --no-build --configuration Release --verbosity normal
+
+  frontend-angular:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Angular dependencies
+        run: npm install
+
+      - name: Build Angular app
+        run: npm run build
